@@ -13,6 +13,8 @@ public class MobileTouchControls : MonoBehaviour
     private RectTransform stickKnob;
     private Vector2 stickStart;
     private bool stickHeld;
+    private bool autoFire;
+    private Image fireButtonImage;
 
     private void Awake()
     {
@@ -22,6 +24,11 @@ public class MobileTouchControls : MonoBehaviour
 
     private void OnDisable()
     {
+        if (player != null && autoFire)
+        {
+            autoFire = false;
+            player.SetShooting(false);
+        }
         if (canvas != null) Destroy(canvas.gameObject);
     }
 
@@ -49,8 +56,8 @@ public class MobileTouchControls : MonoBehaviour
         stickStart = Vector2.zero;
         AddPointerEvents(baseImage, OnStickDown, OnStickDrag, OnStickUp);
 
-        // Right action buttons.
-        MakeHoldButton("FIRE", new Vector2(0.88f,0.22f), new Vector2(112,112), () => player.SetShooting(true), () => player.SetShooting(false));
+        // Tap once to toggle continuous automatic fire on or off.
+        MakeToggleButton("AUTO FIRE", new Vector2(0.88f,0.22f), new Vector2(112,112));
         MakeButton("JUMP / PARRY", new Vector2(0.76f,0.40f), new Vector2(100,100), player.OnJump);
         MakeButton("DASH", new Vector2(0.91f,0.48f), new Vector2(82,82), player.OnDash);
         MakeButton("SUPER", new Vector2(0.76f,0.16f), new Vector2(82,82), player.OnSuper);
@@ -76,11 +83,24 @@ public class MobileTouchControls : MonoBehaviour
         AddLabel(image.transform, label);
     }
 
-    void MakeHoldButton(string label, Vector2 anchor, Vector2 size, System.Action down, System.Action up)
+    void MakeToggleButton(string label, Vector2 anchor, Vector2 size)
     {
-        var image = MakeImage(label, anchor, size, new Color(0.45f,0.12f,0.08f,0.72f));
-        AddPointerEvents(image, _ => down(), null, _ => up());
-        AddLabel(image.transform, label);
+        fireButtonImage = MakeImage(label, anchor, size, new Color(0.12f,0.12f,0.12f,0.72f));
+        var button = fireButtonImage.gameObject.AddComponent<Button>();
+        button.onClick.AddListener(ToggleAutoFire);
+        AddLabel(fireButtonImage.transform, label);
+    }
+
+    void ToggleAutoFire()
+    {
+        autoFire = !autoFire;
+        player.SetShooting(autoFire);
+        if (fireButtonImage != null)
+        {
+            fireButtonImage.color = autoFire
+                ? new Color(0.12f, 0.55f, 0.18f, 0.88f)
+                : new Color(0.12f, 0.12f, 0.12f, 0.72f);
+        }
     }
 
     void AddLabel(Transform parent, string value)
