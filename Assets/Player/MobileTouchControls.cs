@@ -224,7 +224,7 @@ public class MobileTouchControls : MonoBehaviour
         if (!editMode || !controls.ContainsKey(key)) return;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(
             canvasRect, data.position, data.pressEventCamera, out var local);
-        controls[key].anchoredPosition = local;
+        var anchorOffset = new Vector2((controls[key].anchorMin.x - 0.5f) * canvasRect.rect.width,\n            (controls[key].anchorMin.y - 0.5f) * canvasRect.rect.height);\n        controls[key].anchoredPosition = local - anchorOffset;
     }
 
     private void SaveControlPosition(string key)
@@ -351,13 +351,16 @@ public class MobileTouchControls : MonoBehaviour
         SetRect(rect, new Vector2(0.5f, 0.5f), new Vector2(190, 24));
         rect.anchoredPosition = position;
 
-        var background = MakeChildImage(go.transform, "Background", new Color(0.3f, 0.3f, 0.3f, 1f));\n        Stretch(background.rectTransform);
+        var background = MakeChildImage(go.transform, "Background", new Color(0.3f, 0.3f, 0.3f, 1f));
+        Stretch(background.rectTransform);
         var fillArea = new GameObject("Fill Area", typeof(RectTransform));
         fillArea.transform.SetParent(go.transform, false);
         var fillRect = fillArea.GetComponent<RectTransform>();
         fillRect.anchorMin = Vector2.zero; fillRect.anchorMax = Vector2.one;
         fillRect.offsetMin = new Vector2(5, 5); fillRect.offsetMax = new Vector2(-5, -5);
-        var fill = MakeChildImage(fillArea.transform, "Fill", new Color(0.25f, 0.65f, 0.9f, 1f));\n        fill.rectTransform.anchorMin = new Vector2(0, 0); fill.rectTransform.anchorMax = new Vector2(0, 1);\n        fill.rectTransform.pivot = new Vector2(0, 0.5f); fill.rectTransform.sizeDelta = Vector2.zero;
+        var fill = MakeChildImage(fillArea.transform, "Fill", new Color(0.25f, 0.65f, 0.9f, 1f));
+        fill.rectTransform.anchorMin = new Vector2(0, 0); fill.rectTransform.anchorMax = new Vector2(0, 1);
+        fill.rectTransform.pivot = new Vector2(0, 0.5f); fill.rectTransform.sizeDelta = Vector2.zero;
         var handleArea = new GameObject("Handle Slide Area", typeof(RectTransform));
         handleArea.transform.SetParent(go.transform, false);
         var handleAreaRect = handleArea.GetComponent<RectTransform>();
@@ -376,7 +379,13 @@ public class MobileTouchControls : MonoBehaviour
         return slider;
     }
 
-    private void Stretch(RectTransform rect)\n    {\n        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;\n        rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;\n    }\n\n    private Image MakeChildImage(Transform parent, string objectName, Color color)
+    private void Stretch(RectTransform rect)
+    {
+        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;
+    }
+
+    private Image MakeChildImage(Transform parent, string objectName, Color color)
     {
         var go = new GameObject(objectName, typeof(RectTransform), typeof(Image));
         go.transform.SetParent(parent, false);
