@@ -224,7 +224,9 @@ public class MobileTouchControls : MonoBehaviour
         if (!editMode || !controls.ContainsKey(key)) return;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(
             canvasRect, data.position, data.pressEventCamera, out var local);
-        var anchorOffset = new Vector2((controls[key].anchorMin.x - 0.5f) * canvasRect.rect.width,\n            (controls[key].anchorMin.y - 0.5f) * canvasRect.rect.height);\n        controls[key].anchoredPosition = local - anchorOffset;
+        var anchorOffset = new Vector2((controls[key].anchorMin.x - 0.5f) * canvasRect.rect.width,
+            (controls[key].anchorMin.y - 0.5f) * canvasRect.rect.height);
+        controls[key].anchoredPosition = local - anchorOffset;
     }
 
     private void SaveControlPosition(string key)
