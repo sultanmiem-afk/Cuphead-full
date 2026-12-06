@@ -125,9 +125,8 @@ public class MobileTouchControls : MonoBehaviour
         RectTransformUtility.ScreenPointToLocalPointInRectangle(
             (RectTransform)stickKnob.parent, data.position, data.pressEventCamera, out var local);
         var canvasRect = (RectTransform)canvas.transform;
-        var normalized = new Vector2(local.x / canvasRect.rect.width, local.y / canvasRect.rect.height);
-        // The stick base is anchored at 13% width / 22% height.
-        var center = new Vector2(canvasRect.rect.width * 0.13f, canvasRect.rect.height * 0.22f);
+        // Convert the 13% / 22% anchor position to canvas-local coordinates (pivot is centered).
+        var center = new Vector2(canvasRect.rect.width * (0.13f - 0.5f), canvasRect.rect.height * (0.22f - 0.5f));
         var delta = local - center;
         var radius = 48f;
         delta = Vector2.ClampMagnitude(delta, radius);
