@@ -147,7 +147,7 @@ public class MobileTouchControls : MonoBehaviour
         var image = MakeImage(label, controlRoot, Vector2.zero, size,
             new Color(0.12f, 0.12f, 0.12f, controlOpacity), true);
         var button = image.gameObject.AddComponent<Button>();
-        button.onClick.AddListener(action);
+        button.onClick.AddListener(() => { if (!editMode) action(); });
         AddLabel(image.transform, label, 16);
         AddDragEvents(image, key);
     }
@@ -199,9 +199,9 @@ public class MobileTouchControls : MonoBehaviour
         System.Action<PointerEventData> drag, System.Action<PointerEventData> up)
     {
         var trigger = image.gameObject.AddComponent<EventTrigger>();
-        if (down != null) AddEntry(trigger, EventTriggerType.PointerDown, down);
-        if (drag != null) AddEntry(trigger, EventTriggerType.Drag, drag);
-        if (up != null) AddEntry(trigger, EventTriggerType.PointerUp, up);
+        if (down != null) AddEntry(trigger, EventTriggerType.PointerDown, data => down((PointerEventData)data));
+        if (drag != null) AddEntry(trigger, EventTriggerType.Drag, data => drag((PointerEventData)data));
+        if (up != null) AddEntry(trigger, EventTriggerType.PointerUp, data => up((PointerEventData)data));
     }
 
     private void AddDragEvents(Image image, string key)
@@ -364,6 +364,7 @@ public class MobileTouchControls : MonoBehaviour
         handleAreaRect.anchorMin = Vector2.zero; handleAreaRect.anchorMax = Vector2.one;
         handleAreaRect.offsetMin = new Vector2(10, 0); handleAreaRect.offsetMax = new Vector2(-10, 0);
         var handle = MakeChildImage(handleArea.transform, "Handle", Color.white);
+        handle.rectTransform.anchorMin = Vector2.zero; handle.rectTransform.anchorMax = Vector2.one;
         handle.rectTransform.sizeDelta = new Vector2(20, 28);
 
         var slider = go.GetComponent<Slider>();
@@ -437,11 +438,8 @@ public class MobileTouchControls : MonoBehaviour
         if (settingsPanel != null)
         {
             var sliders = settingsPanel.GetComponentsInChildren<Slider>(true);
-            foreach (var slider in sliders)
-            {
-                if (slider.minValue < 1f) slider.SetValueWithoutNotify(controlOpacity);
-                else slider.SetValueWithoutNotify(controlScale);
-            }
+            if (sliders.Length > 0) sliders[0].SetValueWithoutNotify(controlScale);
+            if (sliders.Length > 1) sliders[1].SetValueWithoutNotify(controlOpacity);
         }
         editMode = false;
         if (editButtonText != null) editButtonText.text = "EDIT LAYOUT";
