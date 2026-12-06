@@ -69,9 +69,9 @@ public class MobileTouchControls : MonoBehaviour
         // Movement stick is grouped so its base and knob move together.
         stickRoot = CreateControlRoot("MOVE", new Vector2(0.13f, 0.22f), new Vector2(150, 150));
         var stickBase = MakeImage("Stick Base", stickRoot, Vector2.zero, new Vector2(150, 150),
-            new Color(0.08f, 0.08f, 0.08f, 0.42f), false);
+            new Color(0.08f, 0.08f, 0.08f, 0.42f), true);
         stickKnob = MakeImage("Stick Knob", stickRoot, Vector2.zero, new Vector2(64, 64),
-            new Color(1f, 1f, 1f, 0.65f), false).rectTransform;
+            new Color(1f, 1f, 1f, 0.65f), true).rectTransform;
         AddPointerEvents(stickBase, OnStickDown, OnStickDrag, OnStickUp);
         AddDragEvents(stickBase, "MOVE");
 
@@ -292,7 +292,7 @@ public class MobileTouchControls : MonoBehaviour
         editObject.transform.SetParent(settingsPanel.transform, false);
         SetRect(editObject.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(170, 42));
         editObject.GetComponent<Image>().color = new Color(0.18f, 0.38f, 0.65f, 1f);
-        editButtonText = AddLabel(editObject.transform, "EDIT LAYOUT", 16);
+        editButtonText = AddTextLabel(editObject.transform, "EDIT LAYOUT", 16);
         editObject.GetComponent<Button>().onClick.AddListener(ToggleEditMode);
 
         var resetObject = new GameObject("RESET", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -312,7 +312,7 @@ public class MobileTouchControls : MonoBehaviour
         settingsPanel.SetActive(false);
     }
 
-    private Text AddLabel(Transform parent, string value, int fontSize, bool unused = false)
+    private Text AddTextLabel(Transform parent, string value, int fontSize)
     {
         var go = new GameObject("Label", typeof(RectTransform), typeof(Text));
         go.transform.SetParent(parent, false);
@@ -351,13 +351,13 @@ public class MobileTouchControls : MonoBehaviour
         SetRect(rect, new Vector2(0.5f, 0.5f), new Vector2(190, 24));
         rect.anchoredPosition = position;
 
-        var background = MakeChildImage(go.transform, "Background", new Color(0.3f, 0.3f, 0.3f, 1f));
+        var background = MakeChildImage(go.transform, "Background", new Color(0.3f, 0.3f, 0.3f, 1f));\n        Stretch(background.rectTransform);
         var fillArea = new GameObject("Fill Area", typeof(RectTransform));
         fillArea.transform.SetParent(go.transform, false);
         var fillRect = fillArea.GetComponent<RectTransform>();
         fillRect.anchorMin = Vector2.zero; fillRect.anchorMax = Vector2.one;
         fillRect.offsetMin = new Vector2(5, 5); fillRect.offsetMax = new Vector2(-5, -5);
-        var fill = MakeChildImage(fillArea.transform, "Fill", new Color(0.25f, 0.65f, 0.9f, 1f));
+        var fill = MakeChildImage(fillArea.transform, "Fill", new Color(0.25f, 0.65f, 0.9f, 1f));\n        fill.rectTransform.anchorMin = new Vector2(0, 0); fill.rectTransform.anchorMax = new Vector2(0, 1);\n        fill.rectTransform.pivot = new Vector2(0, 0.5f); fill.rectTransform.sizeDelta = Vector2.zero;
         var handleArea = new GameObject("Handle Slide Area", typeof(RectTransform));
         handleArea.transform.SetParent(go.transform, false);
         var handleAreaRect = handleArea.GetComponent<RectTransform>();
@@ -375,7 +375,7 @@ public class MobileTouchControls : MonoBehaviour
         return slider;
     }
 
-    private Image MakeChildImage(Transform parent, string objectName, Color color)
+    private void Stretch(RectTransform rect)\n    {\n        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;\n        rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;\n    }\n\n    private Image MakeChildImage(Transform parent, string objectName, Color color)
     {
         var go = new GameObject(objectName, typeof(RectTransform), typeof(Image));
         go.transform.SetParent(parent, false);
