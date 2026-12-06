@@ -41,3 +41,8 @@ I'd like to extend my gratitude to the following sources for providing the asset
 # Legal Disclaimer
 
 This educational project is developed independently and is not officially endorsed by StudioMDHR. All intellectual property rights for the original Cuphead game, including its characters, artwork, music, and other elements, belong to StudioMDHR.
+
+
+# Mobile controls
+
+See [Mobile Touch Controls](docs/MOBILE_CONTROLS.md) for the Android touch HUD setup instructions. Add the `MobileTouchControls` component to the Player prefab in Unity to enable the virtual stick and action buttons on mobile.
